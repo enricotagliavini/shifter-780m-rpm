@@ -27,17 +27,11 @@ GLSL. That is why the build needs `glslc` (GLSL→SPIR-V) and `vulkan-loader-dev
 | `sources` | SHA-256 of the source tarball (fedpkg/mock companion file). |
 | `877746fc…tar.gz` | Source tarball for the pinned commit (see "Versioning" below). |
 | `shifter-serve` | Entry point that bakes in the installed engine + shader paths. |
-| `shifter-serve-qwen4` | Wrapper for Qwen4-35B-A3B (SHI4 + engram). |
-| `shifter-serve-qwen4-exl3` | Wrapper for Qwen4-35B-A3B (EXL3 safetensors). |
-| `shifter-serve-qwen36` | Wrapper for Qwen3.6-35B-A3B (SQ4). |
-| `shifter-serve-inkling` | Wrapper for Inkling-2-Mini (SHI4 + DSpark drafter). |
-| `shifter-780m.service` | systemd service unit. |
-| `README.packaging.md` | Short index that links to this file (the single source of truth) for the full guide. |
 
-> Note: the wrapper scripts and tarball are shown at the repo root here; keep
-> them co-located with the spec when building. rpmbuild finds `Source1..6`
-> (the wrappers + service) next to the spec, and the tarball next to the spec
-> too.
+> Note: the entry-point script and tarball are shown at the repo root here; keep
+> them co-located with the spec when building. rpmbuild finds `Source1`
+> (shifter-serve) next to the spec, and the tarball (`Source0`) next to the
+> spec too.
 
 ## Versioning (pinning a commit)
 
@@ -84,8 +78,7 @@ shaders to SPIR-V with `glslc`, and installs:
 - `/usr/bin/shifter-engine` — the compiled engine binary
 - `/usr/share/shifter-780m/spv/*.spv` — compiled shaders
 - `/usr/share/shifter-780m/` — `serve.py`, `compaction.py`, `tools/sqref.py`
-- `/usr/bin/shifter-serve*` — entry point + model wrappers
-- `/usr/lib64/systemd/system/shifter-780m.service` — service unit
+- `/usr/bin/shifter-serve` — generic entry point (all models via `--model`)
 
 The `sources` file is **not** packaged into the SRPM (it is a fedpkg/mock
 companion, not a `%Source`).
@@ -104,24 +97,17 @@ per upstream).
 ```sh
 # Generic entry point (all models via --model):
 shifter-serve --model models/Qwen3.6-35B-A3B-SQ4.gguf --port 8000
-
-# Model wrappers (set the model + companion files for you):
-shifter-serve-qwen4        # Qwen4-35B-A3B SHI4 + engram
-shifter-serve-qwen4-exl3   # Qwen4-35B-A3B EXL3 safetensors
-shifter-serve-qwen36       # Qwen3.6-35B-A3B SQ4
-shifter-serve-inkling      # Inkling-2-Mini + DSpark drafter
 ```
 
-Each wrapper honours `MODEL_DIR` (where to find checkpoints) and `PORT`. Models
-are multi-GB GGUF checkpoints and are **not shipped** — place them under
+`shifter-serve` honours `MODEL_DIR` (where to find checkpoints) and `PORT`.
+Models are multi-GB GGUF checkpoints and are **not shipped** — place them under
 `$MODEL_DIR/models/...`.
 
 ## Conventions
 
-- **Edit the spec, not the wrappers**, unless adding a new model wrapper.
+- **Edit the spec, not the entry-point script**, unless adding a model wrapper.
 - When bumping the commit, keep `commit` + tarball + `sources` checksum in sync.
 - Verify with `rpmbuild -bs` (fast, no deps) before a full `rpmbuild -ba`.
-- Keep `README.packaging.md` in sync with the spec.
 - **Escape macros in comments with `%%`.** rpmbuild expands macros even in `#`
   comments, so `%autorelease`, `%autochangelog`, `%{...}`, etc. must be written
   as `%%autorelease`, `%%autochangelog`, `%%{...}` to keep them literal.

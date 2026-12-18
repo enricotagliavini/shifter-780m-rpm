@@ -19,11 +19,6 @@ License:        Apache-2.0
 URL:            https://github.com/busterwood/shifter-780m
 Source0:        https://github.com/busterwood/shifter-780m/archive/%{commit}.tar.gz
 Source1:        shifter-serve
-Source2:        shifter-serve-qwen4
-Source3:        shifter-serve-qwen4-exl3
-Source4:        shifter-serve-qwen36
-Source5:        shifter-serve-inkling
-Source6:        shifter-780m.service
 
 # Build-time dependencies:
 #   gcc-c++, make  -> compile the C++ engine (GNU make)
@@ -72,22 +67,10 @@ install -Dm0644 compaction.py %{buildroot}/%{_datadir}/shifter-780m/compaction.p
 install -Dm0644 tools/sqref.py %{buildroot}/%{_datadir}/shifter-780m/tools/sqref.py
 # Entry-point wrapper bakes in the installed engine + shader paths.
 install -Dm0755 %{SOURCE1} %{buildroot}/usr/bin/shifter-serve
-# Per-model convenience wrappers (mirror upstream scripts/serve-*.sh).
-install -Dm0755 %{SOURCE2} %{buildroot}/usr/bin/shifter-serve-qwen4
-install -Dm0755 %{SOURCE3} %{buildroot}/usr/bin/shifter-serve-qwen4-exl3
-install -Dm0755 %{SOURCE4} %{buildroot}/usr/bin/shifter-serve-qwen36
-install -Dm0755 %{SOURCE5} %{buildroot}/usr/bin/shifter-serve-inkling
-# systemd service unit.
-install -Dm0644 %{SOURCE6} %{buildroot}/%{_libdir}/systemd/system/shifter-780m.service
 
 %files
 /usr/bin/shifter-engine
 /usr/bin/shifter-serve
-/usr/bin/shifter-serve-qwen4
-/usr/bin/shifter-serve-qwen4-exl3
-/usr/bin/shifter-serve-qwen36
-/usr/bin/shifter-serve-inkling
-%{_libdir}/systemd/system/shifter-780m.service
 %dir /usr/share/shifter-780m
 /usr/share/shifter-780m/serve.py
 /usr/share/shifter-780m/compaction.py
