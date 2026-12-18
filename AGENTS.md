@@ -53,14 +53,21 @@ Release: %autorelease
 - When changing the commit: update `commit`, drop in the new tarball, and paste
   its SHA-256 into `sources`.
 
-### Tarball naming (important gotcha)
+### Tarball naming (`#local` suffix on Source0)
 
-`Source0` is a URL:
-`https://github.com/busterwood/shifter-780m/archive/%{commit}.tar.gz`.
-**rpmbuild derives the local tarball name from the URL basename**, i.e.
-`%{commit}.tar.gz` (no `shifter-780m-` prefix). So the tarball must be named
-exactly that. Download it with the same name the URL produces, then record its
-SHA-256 in `sources`.
+`Source0` is a URL with a `#local` suffix (the part after `#` is the filename
+rpmbuild saves the download as):
+
+`https://github.com/busterwood/shifter-780m/archive/%{commit}.tar.gz#/%{name}-%{version}.tar.gz`
+
+So the tarball lands as `shifter-780m-<YYYYMMDD>.tar.gz` (e.g.
+`shifter-780m-20261218.tar.gz`) — version-stable instead of the commit-derived
+`%{commit}.tar.gz`. Record that name + its SHA-256 in `sources`:
+
+`shifter-780m-20261218.tar.gz   sha256:<checksum>`
+
+`%setup -n shifter-780m-%{commit}` renames the unwrapped dir explicitly, so it
+does not depend on this local name.
 
 ## Build
 

@@ -17,7 +17,7 @@ Release:        %autorelease
 Summary:        Pure-Vulkan LLM inference engine and OpenAI-compatible server for the AMD Radeon 780M
 License:        Apache-2.0
 URL:            https://github.com/busterwood/shifter-780m
-Source0:        https://github.com/busterwood/shifter-780m/archive/%{commit}.tar.gz
+Source0:        https://github.com/busterwood/shifter-780m/archive/%{commit}.tar.gz#/%{name}-%{version}.tar.gz
 Source1:        shifter-serve
 
 # Build-time dependencies:
