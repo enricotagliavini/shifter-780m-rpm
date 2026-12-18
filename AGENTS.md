@@ -41,16 +41,23 @@ GLSL. That is why the build needs `glslc` (GLSL→SPIR-V) and `vulkan-loader-dev
 
 ## Versioning (pinning a commit)
 
+The source is pinned to a git commit, but the RPM **version** is a daily date:
+
 ```
 %global commit 877746fc88382b90bc7e8eadd6ae5de2eccddee9   # full commit
-%global short_commit 877746f                               # shown by `rpm -q`
-Version: 0.0.0.%{short_commit}
+Version: 20261218                                          # YYYYMMDD, today
+Release: %autorelease
 ```
 
-- Change `commit` (and `short_commit`) to package a different upstream commit.
-- **Each commit = one release.**
-- When changing the commit: update `commit`/`short_commit`, drop in the new
-  tarball, and paste its SHA-256 into `sources`.
+- Change `commit` to package a different upstream commit (this drives Source0
+  and the unpack directory).
+- **The version is a daily YYYYMMDD timestamp**, so it only ever increases and
+  updates never break — commit SHAs are not ascending, so a commit-based
+  version would.
+- Bump `commit` to change the source; bump the `Version` date each day. `Release`
+  auto-increments via `%autorelease`.
+- When changing the commit: update `commit`, drop in the new tarball, and paste
+  its SHA-256 into `sources`.
 
 ### Tarball naming (important gotcha)
 
@@ -112,8 +119,7 @@ are multi-GB GGUF checkpoints and are **not shipped** — place them under
 ## Conventions
 
 - **Edit the spec, not the wrappers**, unless adding a new model wrapper.
-- When bumping the commit, keep `commit` + `short_commit` + tarball + `sources`
-  checksum in sync.
+- When bumping the commit, keep `commit` + tarball + `sources` checksum in sync.
 - Verify with `rpmbuild -bs` (fast, no deps) before a full `rpmbuild -ba`.
 - Keep `README.packaging.md` in sync with the spec.
 - **Escape macros in comments with `%%`.** rpmbuild expands macros even in `#`

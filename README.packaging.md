@@ -20,17 +20,19 @@ pure-Vulkan LLM + vision engine for the AMD Radeon 780M (gfx1103).
 
 ## Versioning
 
-shifter-780m has no upstream releases, so each RPM version is pinned to a git
-commit. In `shifter-780m.spec`:
+shifter-780m has no upstream releases. The source is pinned to a git commit, but
+the RPM **version** is a daily YYYYMMDD timestamp (not the commit) — commit SHAs
+are not ascending, so a commit-based version would break updates:
 
 ```
 %global commit 877746fc88382b90bc7e8eadd6ae5de2eccddee9   # full commit
-%global short_commit 877746f                               # shown by `rpm -q`
-Version: 0.0.0.%{short_commit}
+Version: 20261218                                          # YYYYMMDD, today
+Release: %autorelease
 ```
 
-To package a different commit, change `commit` (and `short_commit`) and update
-the tarball and the `sources` checksum accordingly. Each commit = one release.
+To package a different commit, change `commit` and update the tarball and the
+`sources` checksum accordingly. Bump the `Version` date each day; `Release`
+auto-increments via `%autorelease`.
 
 The tarball is named after the URL basename, i.e.
 `<commit>.tar.gz` (no `shifter-780m-` prefix): `Source0` in the spec is the

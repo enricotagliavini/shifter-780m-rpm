@@ -1,17 +1,18 @@
 # shifter-780m — Pure-Vulkan LLM inference engine + OpenAI-compatible server
 #
-# Fedora 45 packaging. shifter-780m has no upstream releases, so each version
-# is pinned to a git commit (see the global commit macros below). Bump `commit`
-# to change the source; `short_commit` is the abbreviated form shown in `rpm -q`.
+# Fedora 45 packaging. shifter-780m has no upstream releases, so the source is
+# pinned to a git commit via the `commit` global below (used by Source0 and the
+# unpack step). The RPM version is a daily YYYYMMDD timestamp (not the commit):
+# commit SHAs are not ascending, so a commit-based version would break updates.
+# Bump `commit` to change the source; bump the Version date each day.
 #
 # Uses %%autorelease / %%autochangelog. Packaging follows the Fedora RPM
 # Packaging guide: https://rpm-packaging-guide.github.io/
 
 %global commit 877746fc88382b90bc7e8eadd6ae5de2eccddee9
-%global short_commit 877746f
 
 Name:           shifter-780m
-Version:        0.0.0.%{short_commit}
+Version:        20261218
 Release:        %autorelease
 Summary:        Pure-Vulkan LLM inference engine and OpenAI-compatible server for the AMD Radeon 780M
 License:        Apache-2.0
