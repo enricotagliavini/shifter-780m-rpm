@@ -49,10 +49,12 @@ attention run on the GPU as Vulkan compute shaders (compiled from GLSL).
 %build
 # Build the C++ Vulkan engine binary. The upstream Makefile targets
 # build/engine (HSA disabled by default, so no ROCm/HIP/CUDA); only that binary
-# is needed for the package. CXXFLAGS is passed explicitly because rpmbuild
-# exports a CXXFLAGS lacking the -std=c++20 the code requires, and the
-# Makefile's `CXXFLAGS ?=` would otherwise keep rpmbuild's value.
-%make_build build/engine CXXFLAGS="-O2 -g -std=c++20 -Wall -Wextra -Wshadow -Wno-missing-field-initializers"
+# is needed for the package. CXXFLAGS is passed on the make command line as the
+# distro's flags (exported by rpmbuild as $CXXFLAGS — Fedora chooses the
+# optimization, hardening, and debug flags) plus -std=c++20, which the distro
+# flags lack and the code requires. The command-line value is needed because
+# the Makefile's `CXXFLAGS ?=` would otherwise keep rpmbuild's exported value.
+%make_build build/engine CXXFLAGS="$CXXFLAGS -std=c++20"
 # Compile the GLSL compute shaders to SPIR-V (.spv) using glslc (shaderc).
 sh src/shaders/build.sh build/spv
 
