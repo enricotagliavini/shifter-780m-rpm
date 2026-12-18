@@ -138,6 +138,7 @@ Models are multi-GB GGUF checkpoints and are **not shipped** — place them unde
     spec itself, and that is what we verify — via `rpmlint` and
     `rpmbuild -bp` / `-bs`.
 - After rpmlint passes, verify with `rpmbuild -bs --define "_sourcedir $PWD"` (fast, no deps) before a full build; `fedpkg srpm` / `fedpkg local` set the source directory automatically. Never copy sources into `~/rpmbuild/SOURCES` — the repo folder is the source directory.
+- **Expected warning under plain `rpmbuild`:** `%source_date_epoch_from_changelog is set, but %changelog has no entries`. The changelog is populated by `%autochangelog`, which is wired up by fedpkg; the real build path (`fedpkg srpm` / `fedpkg local`) emits no warning. Nothing to fix in the spec.
 - **Escape macros in comments with `%%`.** rpmbuild expands macros even in `#`
   comments, so `%autorelease`, `%autochangelog`, `%{...}`, etc. must be written
   as `%%autorelease`, `%%autochangelog`, `%%{...}` to keep them literal.
