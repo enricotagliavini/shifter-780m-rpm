@@ -29,6 +29,7 @@ Translated options (llama-server -> serve.py):
     --mmproj FILE            -> --mmproj FILE
     --image-max-tokens N     -> --image-max-tokens N
     --reasoning-budget N     -> --reasoning-budget N
+    --ple, --shard FILE      -> --engram FILE      (PLE engram GGUF; llama-server aliases)
     -a, --alias NAMES        -> --name FIRST_NAME  (serve.py reports one model id)
     -md, --spec-draft-model  -> --draft
     --no-reasoning-preserve  -> --no-preserve-thinking
@@ -71,6 +72,8 @@ MAP = {
     "--mmproj": "--mmproj",
     "--image-max-tokens": "--image-max-tokens",
     "--reasoning-budget": "--reasoning-budget",
+    "--ple": "--engram",
+    "--shard": "--engram",
     "-a": "--name",
     "--alias": "--name",
     "-md": "--draft",
@@ -103,6 +106,7 @@ Compatibility wrapper that starts the shifter-780m OpenAI-compatible server
   * llama-server options with a serve.py equivalent are translated:
         -m/--model, --host, --port, --mmproj, --image-max-tokens,
         --reasoning-budget, -c/--ctx-size -> --capacity,
+        --ple/--shard -> --engram (PLE engram GGUF),
         -a/--alias -> --name (first alias),
         -md/--spec-draft-model -> --draft,
         --no-reasoning-preserve -> --no-preserve-thinking,
