@@ -10,13 +10,13 @@ pure-Vulkan LLM + vision engine for the AMD Radeon 780M (gfx1103).
 |------|---------|
 | `shifter-780m.spec` | The RPM spec (build + install instructions). |
 | `sources` | SHA-256 of the source tarball (per the RPM packaging guide). |
-| `SOURCES/877746fc…tar.gz` | Source tarball (the pinned commit). |
-| `SOURCES/shifter-serve` | Entry point that bakes in the engine + shader paths. |
-| `SOURCES/shifter-serve-qwen4` | Wrapper for Qwen4-35B-A3B (SHI4). |
-| `SOURCES/shifter-serve-qwen4-exl3` | Wrapper for Qwen4-35B-A3B (EXL3). |
-| `SOURCES/shifter-serve-qwen36` | Wrapper for Qwen3.6-35B-A3B (SQ4). |
-| `SOURCES/shifter-serve-inkling` | Wrapper for Inkling-2-Mini (SHI4 + DSpark). |
-| `SOURCES/shifter-780m.service` | systemd service unit. |
+| `877746fc…tar.gz` | Source tarball for the pinned commit. |
+| `shifter-serve` | Entry point that bakes in the engine + shader paths. |
+| `shifter-serve-qwen4` | Wrapper for Qwen4-35B-A3B (SHI4). |
+| `shifter-serve-qwen4-exl3` | Wrapper for Qwen4-35B-A3B (EXL3). |
+| `shifter-serve-qwen36` | Wrapper for Qwen3.6-35B-A3B (SQ4). |
+| `shifter-serve-inkling` | Wrapper for Inkling-2-Mini (SHI4 + DSpark). |
+| `shifter-780m.service` | systemd service unit. |
 
 ## Versioning
 
@@ -30,9 +30,9 @@ Version: 0.0.0.%{short_commit}
 ```
 
 To package a different commit, change `commit` (and `short_commit`) and update
-`SOURCES/` and the `sources` checksum accordingly. Each commit = one release.
+the tarball and the `sources` checksum accordingly. Each commit = one release.
 
-The tarball in `SOURCES/` is named after the URL basename, i.e.
+The tarball is named after the URL basename, i.e.
 `<commit>.tar.gz` (no `shifter-780m-` prefix): `Source0` in the spec is the
 GitHub archive URL `…/archive/%{commit}.tar.gz`, and rpmbuild looks for the
 local tarball under that exact basename. Download it with the same name the URL

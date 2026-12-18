@@ -34,10 +34,10 @@ GLSL. That is why the build needs `glslc` (GLSL→SPIR-V) and `vulkan-loader-dev
 | `shifter-780m.service` | systemd service unit. |
 | `README.packaging.md` | Human-readable packaging notes (mirror of this file's intent). |
 
-> Note: the wrapper scripts and tarball are shown at the repo root here; the
-> upstream `README.packaging.md` documents them under `SOURCES/`. rpmbuild finds
-> `Source1..6` (the wrappers + service) next to the spec, and the tarball next to
-> the spec too. Keep them co-located with the spec when building.
+> Note: the wrapper scripts and tarball are shown at the repo root here; keep
+> them co-located with the spec when building. rpmbuild finds `Source1..6`
+> (the wrappers + service) next to the spec, and the tarball next to the spec
+> too.
 
 ## Versioning (pinning a commit)
 
