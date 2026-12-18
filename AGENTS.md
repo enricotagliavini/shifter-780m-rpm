@@ -127,4 +127,7 @@ Models are multi-GB GGUF checkpoints and are **not shipped** — place them unde
 - **Escape macros in comments with `%%`.** rpmbuild expands macros even in `#`
   comments, so `%autorelease`, `%autochangelog`, `%{...}`, etc. must be written
   as `%%autorelease`, `%%autochangelog`, `%%{...}` to keep them literal.
+- **Use RPM macros for paths in the spec** — `%{_bindir}`, `%{_datadir}`,
+  `%{buildroot}%{_bindir}/...` — never literal `/usr/bin` or `/usr/share`
+  (Fedora RPM Packaging guide).
 - Follow the **Fedora RPM Packaging guide**: https://rpm-packaging-guide.github.io/

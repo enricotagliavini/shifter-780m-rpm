@@ -58,30 +58,30 @@ sh src/shaders/build.sh build/spv
 
 %install
 # Engine binary.
-install -Dm0755 build/engine %{buildroot}/usr/bin/shifter-engine
+install -Dm0755 build/engine %{buildroot}%{_bindir}/shifter-engine
 # Compiled SPIR-V shaders (discovered at runtime via the engine's --spv flag).
-mkdir -p %{buildroot}/%{_datadir}/shifter-780m/spv
-install -Dm0644 build/spv/*.spv %{buildroot}/%{_datadir}/shifter-780m/spv/
+mkdir -p %{buildroot}%{_datadir}/shifter-780m/spv
+install -Dm0644 build/spv/*.spv %{buildroot}%{_datadir}/shifter-780m/spv/
 # Python application modules (serve.py imports sqref + compaction at runtime).
-install -Dm0644 serve.py %{buildroot}/%{_datadir}/shifter-780m/serve.py
-install -Dm0644 compaction.py %{buildroot}/%{_datadir}/shifter-780m/compaction.py
-install -Dm0644 tools/sqref.py %{buildroot}/%{_datadir}/shifter-780m/tools/sqref.py
+install -Dm0644 serve.py %{buildroot}%{_datadir}/shifter-780m/serve.py
+install -Dm0644 compaction.py %{buildroot}%{_datadir}/shifter-780m/compaction.py
+install -Dm0644 tools/sqref.py %{buildroot}%{_datadir}/shifter-780m/tools/sqref.py
 # Entry-point wrapper bakes in the installed engine + shader paths.
-install -Dm0755 %{SOURCE1} %{buildroot}/usr/bin/shifter-serve
+install -Dm0755 %{SOURCE1} %{buildroot}%{_bindir}/shifter-serve
 # llama-server compatibility wrapper: translates llama-server CLI options to
 # serve.py equivalents and execs shifter-serve, so scripts written for
 # llama-server can switch backends without code changes.
-install -Dm0755 %{SOURCE2} %{buildroot}/usr/bin/llama-server2shifter-780m
+install -Dm0755 %{SOURCE2} %{buildroot}%{_bindir}/llama-server2shifter-780m
 
 %files
-/usr/bin/shifter-engine
-/usr/bin/shifter-serve
-/usr/bin/llama-server2shifter-780m
-%dir /usr/share/shifter-780m
-/usr/share/shifter-780m/serve.py
-/usr/share/shifter-780m/compaction.py
-/usr/share/shifter-780m/tools/sqref.py
-/usr/share/shifter-780m/spv/*.spv
+%{_bindir}/shifter-engine
+%{_bindir}/shifter-serve
+%{_bindir}/llama-server2shifter-780m
+%dir %{_datadir}/shifter-780m
+%{_datadir}/shifter-780m/serve.py
+%{_datadir}/shifter-780m/compaction.py
+%{_datadir}/shifter-780m/tools/sqref.py
+%{_datadir}/shifter-780m/spv/*.spv
 %doc README.md SERVING.md
 %license LICENSE
 
