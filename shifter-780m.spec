@@ -25,6 +25,11 @@ Source2:        llama-server2shifter-780m
 # link. This patch declares `LDFLAGS ?=` and honors $(LDFLAGS) in the engine
 # recipe; rpmbuild exports LDFLAGS, so no %%build change is needed.
 Patch0:         shifter-780m-Makefile-LDFLAGS.patch
+# serve.py has no llama.cpp-compatible slots endpoint, so clients that probe
+# slot availability get a 404. This patch adds GET /slots (also served as
+# /api/v1/slots) to serve.py's do_GET, returning a fixed single-idle-slot
+# array — shifter runs one sequence at a time, so the slot count is always 1.
+Patch1:         shifter-780m-slots-endpoint.patch
 
 # Build-time dependencies:
 #   gcc-c++, make  -> compile the C++ engine (GNU make)
@@ -49,8 +54,8 @@ OpenAI-compatible HTTP server without ROCm, HIP, or CUDA: all matrix math and
 attention run on the GPU as Vulkan compute shaders (compiled from GLSL).
 
 %prep
-# %%autosetup: unpack + apply Patch0 (-p1 for the a/ b/ patch prefixes);
-# -n pins the dir to the GitHub archive layout.
+# %%autosetup: unpack + apply Patch0 and Patch1 (-p1 for the a/ b/ patch
+# prefixes); -n pins the dir to the GitHub archive layout.
 %autosetup -p1 -n shifter-780m-%{commit}
 
 %build

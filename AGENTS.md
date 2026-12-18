@@ -29,11 +29,12 @@ GLSL. That is why the build needs `glslc` (GLSL→SPIR-V) and `vulkan-loader-dev
 | `shifter-serve` | Entry point that bakes in the installed engine path. The shader path is **not** baked in here: serve.py has no `--spv` option; `/usr/bin/shifter-engine` is a generated wrapper that injects it (see Build below). |
 | `llama-server2shifter-780m` | Compatibility wrapper: translates llama-server CLI options to serve.py equivalents, ignores the rest, execs `shifter-serve` (or `$SHIFTER_SERVE`). Installed as `/usr/bin/llama-server2shifter-780m` (`Source2`). |
 | `shifter-780m-Makefile-LDFLAGS.patch` | `Patch0`: declares `LDFLAGS ?=` and honors `$(LDFLAGS)` in the engine link recipe (the upstream Makefile ignores linker flags). Applied by `%autosetup` in `%prep`. |
+| `shifter-780m-slots-endpoint.patch` | `Patch1`: adds a llama.cpp-compatible `GET /slots` (also served as `/api/v1/slots`) to serve.py's `do_GET`, returning a fixed single-idle-slot array — shifter runs one sequence at a time, so the slot count is always 1. Applied by `%autosetup` in `%prep`. |
 
 > Note: this repo follows the **fedpkg** layout — the repo folder itself is the
 > source directory. There is no `~/rpmbuild/SOURCES` and nothing should be
 > copied there: every `SourceN` / `PatchN` (the tarball, `shifter-serve`,
-> `llama-server2shifter-780m`, the Makefile patch) is resolved from this
+> `llama-server2shifter-780m`, the patches) is resolved from this
 > folder, either by `fedpkg` directly or by plain `rpmbuild` with `_sourcedir`
 > pointed here (see "Build").
 
