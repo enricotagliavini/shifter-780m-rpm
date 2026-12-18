@@ -3,13 +3,16 @@
 # Fedora 45 packaging. shifter-780m has no upstream releases, so each version
 # is pinned to a git commit (see the global commit macros below). Bump `commit`
 # to change the source; `short_commit` is the abbreviated form shown in `rpm -q`.
+#
+# Uses %%autorelease / %%autochangelog. Packaging follows the Fedora RPM
+# Packaging guide: https://rpm-packaging-guide.github.io/
 
 %global commit 877746fc88382b90bc7e8eadd6ae5de2eccddee9
 %global short_commit 877746f
 
 Name:           shifter-780m
 Version:        0.0.0.%{short_commit}
-Release:        1%{?dist}
+Release:        %autorelease
 Summary:        Pure-Vulkan LLM inference engine and OpenAI-compatible server for the AMD Radeon 780M
 License:        Apache-2.0
 URL:            https://github.com/busterwood/shifter-780m
@@ -92,8 +95,4 @@ install -Dm0644 %{SOURCE6} %{buildroot}/%{_libdir}/systemd/system/shifter-780m.s
 %doc README.md SERVING.md
 %license LICENSE
 
-%changelog
-* Fri Dec 18 2026 Fedora Packager <packager@example.com> - 0.0.0.877746f-1
-- Initial Fedora package for shifter-780m (commit 877746f, master).
-- Builds the Vulkan engine and SPIR-V shaders; installs the OpenAI-compatible
-  serve.py server with a systemd unit and per-model wrapper scripts.
+%autochangelog

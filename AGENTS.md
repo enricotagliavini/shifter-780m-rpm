@@ -116,3 +116,7 @@ are multi-GB GGUF checkpoints and are **not shipped** — place them under
   checksum in sync.
 - Verify with `rpmbuild -bs` (fast, no deps) before a full `rpmbuild -ba`.
 - Keep `README.packaging.md` in sync with the spec.
+- **Escape macros in comments with `%%`.** rpmbuild expands macros even in `#`
+  comments, so `%autorelease`, `%autochangelog`, `%{...}`, etc. must be written
+  as `%%autorelease`, `%%autochangelog`, `%%{...}` to keep them literal.
+- Follow the **Fedora RPM Packaging guide**: https://rpm-packaging-guide.github.io/
