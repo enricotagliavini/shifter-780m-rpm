@@ -28,12 +28,14 @@ GLSL. That is why the build needs `glslc` (GLSL→SPIR-V) and `vulkan-loader-dev
 | `877746fc…tar.gz` | Source tarball for the pinned commit (see "Versioning" below). |
 | `shifter-serve` | Entry point that bakes in the installed engine + shader paths. |
 | `llama-server2shifter-780m` | Compatibility wrapper: translates llama-server CLI options to serve.py equivalents, ignores the rest, execs `shifter-serve` (or `$SHIFTER_SERVE`). Installed as `/usr/bin/llama-server2shifter-780m` (`Source2`). |
+| `shifter-780m-Makefile-LDFLAGS.patch` | `Patch0`: declares `LDFLAGS ?=` and honors `$(LDFLAGS)` in the engine link recipe (the upstream Makefile ignores linker flags). Applied by `%autosetup` in `%prep`. |
 
 > Note: this repo follows the **fedpkg** layout — the repo folder itself is the
 > source directory. There is no `~/rpmbuild/SOURCES` and nothing should be
-> copied there: every `SourceN` (the tarball, `shifter-serve`,
-> `llama-server2shifter-780m`) is resolved from this folder, either by `fedpkg`
-> directly or by plain `rpmbuild` with `_sourcedir` pointed here (see "Build").
+> copied there: every `SourceN` / `PatchN` (the tarball, `shifter-serve`,
+> `llama-server2shifter-780m`, the Makefile patch) is resolved from this
+> folder, either by `fedpkg` directly or by plain `rpmbuild` with `_sourcedir`
+> pointed here (see "Build").
 
 ## Versioning (pinning a commit)
 
@@ -68,13 +70,15 @@ So the tarball lands as `shifter-780m-<YYYYMMDD>.tar.gz` (e.g.
 
 `shifter-780m-20261218.tar.gz   sha256:<checksum>`
 
-`%setup -n shifter-780m-%{commit}` renames the unwrapped dir explicitly, so it
+`%autosetup -p1 -n shifter-780m-%{commit}` renames the unwrapped dir explicitly, so it
 does not depend on this local name.
 
 ## Build
 
 The repo folder is the source directory (fedpkg layout — see the note under
-"Files"); `fedpkg` sets `_sourcedir` itself, plain `rpmbuild` needs it passed:
+"Files"); `fedpkg` sets `_sourcedir` itself, plain `rpmbuild` needs it passed.
+**Before running anything below, the mandatory `rpmlint` gate applies (see
+Conventions):**
 
 ```sh
 # Source-only package (validates %prep / unpacking; no build deps needed):
@@ -123,7 +127,17 @@ Models are multi-GB GGUF checkpoints and are **not shipped** — place them unde
 
 - **Edit the spec, not the entry-point script**, unless adding a model wrapper.
 - When bumping the commit, keep `commit` + tarball + `sources` checksum in sync.
-- Verify with `rpmbuild -bs --define "_sourcedir $PWD"` (fast, no deps) before a full build; `fedpkg srpm` / `fedpkg local` set the source directory automatically. Never copy sources into `~/rpmbuild/SOURCES` — the repo folder is the source directory.
+- **`rpmlint` is a mandatory gate — run it before any verification.** Run
+  `rpmlint shifter-780m.spec` (`dnf install rpmlint` if missing) before
+  attempting any verification step, **including SRPM generation**
+  (`rpmbuild -bs`, `fedpkg srpm`). Fix every error; review every warning and
+  only proceed once each is understood.
+  - Accepted warning: `no-%check-section` — intentional, do not "fix" by
+    running upstream's test suite in `%check`. The package ships upstream
+    code; its tests are upstream's due diligence. The only code we own is the
+    spec itself, and that is what we verify — via `rpmlint` and
+    `rpmbuild -bp` / `-bs`.
+- After rpmlint passes, verify with `rpmbuild -bs --define "_sourcedir $PWD"` (fast, no deps) before a full build; `fedpkg srpm` / `fedpkg local` set the source directory automatically. Never copy sources into `~/rpmbuild/SOURCES` — the repo folder is the source directory.
 - **Escape macros in comments with `%%`.** rpmbuild expands macros even in `#`
   comments, so `%autorelease`, `%autochangelog`, `%{...}`, etc. must be written
   as `%%autorelease`, `%%autochangelog`, `%%{...}` to keep them literal.

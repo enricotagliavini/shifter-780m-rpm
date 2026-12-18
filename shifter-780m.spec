@@ -20,6 +20,11 @@ URL:            https://github.com/busterwood/shifter-780m
 Source0:        https://github.com/busterwood/shifter-780m/archive/%{commit}.tar.gz#/%{name}-%{version}.tar.gz
 Source1:        shifter-serve
 Source2:        llama-server2shifter-780m
+# The upstream Makefile never references LDFLAGS, so the distro's linker flags
+# (hardening, build-id, package notes) are silently dropped from the engine
+# link. This patch declares `LDFLAGS ?=` and honors $(LDFLAGS) in the engine
+# recipe; rpmbuild exports LDFLAGS, so no %%build change is needed.
+Patch0:         shifter-780m-Makefile-LDFLAGS.patch
 
 # Build-time dependencies:
 #   gcc-c++, make  -> compile the C++ engine (GNU make)
@@ -44,7 +49,9 @@ OpenAI-compatible HTTP server without ROCm, HIP, or CUDA: all matrix math and
 attention run on the GPU as Vulkan compute shaders (compiled from GLSL).
 
 %prep
-%setup -q -n shifter-780m-%{commit}
+# %%autosetup: unpack + apply Patch0 (-p1 for the a/ b/ patch prefixes);
+# -n pins the dir to the GitHub archive layout.
+%autosetup -p1 -n shifter-780m-%{commit}
 
 %build
 # Build the C++ Vulkan engine binary. The upstream Makefile targets
