@@ -1,0 +1,18 @@
+#!/bin/sh
+# Serve Qwen4-35B-A3B (SHI4 + external Q8_0 SSD engram + built-in MTP).
+#
+# Place the checkpoint under $MODEL_DIR/models/qwen4/ (default: current dir):
+#   $MODEL_DIR/models/qwen4/Qwen4-35B-A3B-SHI4-SQ6Head.gguf   (or ...-SHI4.gguf)
+#   $MODEL_DIR/models/qwen4/Qwen4-35B-A3B-engram-Q8_0.gguf_file
+#
+# Usage: shifter-serve-qwen4 [--port 8000] [serve.py options...]
+set -eu
+
+if [ -n "${MODEL_DIR:-}" ]; then cd "$MODEL_DIR"; fi
+
+MODEL=models/qwen4/Qwen4-35B-A3B-SHI4-SQ6Head.gguf
+[ -f "$MODEL" ] || MODEL=models/qwen4/Qwen4-35B-A3B-SHI4.gguf
+
+exec shifter-serve --model "$MODEL" \
+    --engram models/qwen4/Qwen4-35B-A3B-engram-Q8_0.gguf_file \
+    --port "${PORT:-8000}" "$@"

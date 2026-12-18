@@ -1,0 +1,20 @@
+[Unit]
+Description=shifter-780m pure-Vulkan LLM OpenAI-compatible server
+Documentation=https://github.com/busterwood/shifter-780m
+After=network.target
+
+[Service]
+Type=simple
+# Place your checkpoints under this directory, e.g.:
+#   /opt/shifter-780m/models/qwen4/Qwen4-35B-A3B-SHI4-SQ6Head.gguf
+#   /opt/shifter-780m/models/qwen4/Qwen4-35B-A3B-engram-Q8_0.gguf_file
+# Start with one of the wrapper scripts (shifter-serve-qwen4, -qwen4-exl3,
+# -qwen36, -inkling) which sets the model; the generic shifter-serve takes
+# --model MODEL.
+Environment=MODEL_DIR=/opt/shifter-780m
+ExecStart=/usr/bin/shifter-serve-qwen4
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

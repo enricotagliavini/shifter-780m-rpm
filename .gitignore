@@ -1,0 +1,10 @@
+# Build outputs and source archives are not meant to be tracked in git.
+
+# Upstream source tarballs (fetched from Source0's URL at build time).
+*.tar.gz
+
+# Built RPMs / SRPMS.
+*.rpm
+
+# Mock / agent-nook build result logs and packages.
+results_shifter-780m/
