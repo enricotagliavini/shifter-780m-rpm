@@ -32,7 +32,7 @@ GLSL. That is why the build needs `glslc` (GLSL→SPIR-V) and `vulkan-loader-dev
 | `shifter-serve-qwen36` | Wrapper for Qwen3.6-35B-A3B (SQ4). |
 | `shifter-serve-inkling` | Wrapper for Inkling-2-Mini (SHI4 + DSpark drafter). |
 | `shifter-780m.service` | systemd service unit. |
-| `README.packaging.md` | Human-readable packaging notes (mirror of this file's intent). |
+| `README.packaging.md` | Short index that links to this file (the single source of truth) for the full guide. |
 
 > Note: the wrapper scripts and tarball are shown at the repo root here; keep
 > them co-located with the spec when building. rpmbuild finds `Source1..6`
