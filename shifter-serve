@@ -1,15 +1,19 @@
 #!/bin/sh
 # Entry point for the shifter-780m OpenAI-compatible server.
 #
-# Wraps the system-installed serve.py and bakes in the installed engine binary
-# and SPIR-V shader directory, so callers never need to pass --engine/--spv:
+# Wraps the system-installed serve.py and bakes in the installed engine
+# binary, so callers never need to pass --engine:
 #
 #   shifter-serve --model models/qwen4/Qwen4-35B-A3B-SHI4-SQ6Head.gguf
+#
+# No SPIR-V shader path is baked in here: serve.py has no --spv option and
+# does not forward one to the engine. The installed /usr/bin/shifter-engine is
+# itself a wrapper that injects --spv for the packaged shader directory, so
+# the engine always finds its shaders.
 #
 # See `shifter-serve --help` for the full serve.py option list.
 set -eu
 
 exec python3 /usr/share/shifter-780m/serve.py \
     --engine /usr/bin/shifter-engine \
-    --spv /usr/share/shifter-780m/spv \
     "$@"

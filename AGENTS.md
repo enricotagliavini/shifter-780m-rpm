@@ -26,7 +26,7 @@ GLSL. That is why the build needs `glslc` (GLSL→SPIR-V) and `vulkan-loader-dev
 | `shifter-780m.spec` | The RPM spec: build + install instructions. The one file to edit. |
 | `sources` | SHA-256 of the source tarball (fedpkg/mock companion file). |
 | `877746fc…tar.gz` | Source tarball for the pinned commit (see "Versioning" below). |
-| `shifter-serve` | Entry point that bakes in the installed engine + shader paths. |
+| `shifter-serve` | Entry point that bakes in the installed engine path. The shader path is **not** baked in here: serve.py has no `--spv` option; `/usr/bin/shifter-engine` is a generated wrapper that injects it (see Build below). |
 | `llama-server2shifter-780m` | Compatibility wrapper: translates llama-server CLI options to serve.py equivalents, ignores the rest, execs `shifter-serve` (or `$SHIFTER_SERVE`). Installed as `/usr/bin/llama-server2shifter-780m` (`Source2`). |
 | `shifter-780m-Makefile-LDFLAGS.patch` | `Patch0`: declares `LDFLAGS ?=` and honors `$(LDFLAGS)` in the engine link recipe (the upstream Makefile ignores linker flags). Applied by `%autosetup` in `%prep`. |
 
@@ -94,11 +94,23 @@ fedpkg local
 The spec builds the C++ engine (`make engine`), compiles the GLSL compute
 shaders to SPIR-V with `glslc`, and installs:
 
-- `/usr/bin/shifter-engine` — the compiled engine binary
+- `/usr/bin/shifter-engine` — wrapper that execs the engine with the packaged shader directory injected (`--spv`)
+- `/usr/libexec/shifter-780m/shifter-engine` — the compiled engine binary
 - `/usr/share/shifter-780m/spv/*.spv` — compiled shaders
 - `/usr/share/shifter-780m/` — `serve.py`, `compaction.py`, `tools/sqref.py`
 - `/usr/bin/shifter-serve` — generic entry point (all models via `--model`)
 - `/usr/bin/llama-server2shifter-780m` — llama-server compatibility wrapper
+
+`/usr/bin/shifter-engine` is a generated wrapper, not the binary: the engine
+resolves its shaders from `<directory of the binary>/spv` unless `--spv DIR`
+is passed (`src/main.cpp`), serve.py has no `--spv` option and never forwards
+one to the engine, and this package splits the binary (`/usr/bin`) from the
+shaders (`/usr/share/shifter-780m/spv`). The wrapper execs the real binary
+with `--spv` appended to the incoming arguments — `exec` keeps PIDs and
+signals identical to the bare binary, which matters because serve.py manages
+the engine worker by PID — and because the engine's parser lets the last
+occurrence of a flag win, the appended `--spv` takes precedence over any
+caller-supplied one.
 
 The `sources` file is **not** packaged into the SRPM (it is a fedpkg/mock
 companion, not a `%Source`).
@@ -119,9 +131,10 @@ per upstream).
 shifter-serve --model models/Qwen3.6-35B-A3B-SQ4.gguf --port 8000
 ```
 
-`shifter-serve` honours `MODEL_DIR` (where to find checkpoints) and `PORT`.
-Models are multi-GB GGUF checkpoints and are **not shipped** — place them under
-`$MODEL_DIR/models/...`.
+`shifter-serve` has no environment overrides (`MODEL_DIR`/`PORT` are not
+honoured) — pass `--model PATH` and `--port N` explicitly. Models are
+multi-GB GGUF checkpoints and are **not shipped** — place them anywhere and
+point `--model` at them.
 
 ## Conventions
 

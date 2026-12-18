@@ -66,9 +66,25 @@ attention run on the GPU as Vulkan compute shaders (compiled from GLSL).
 sh src/shaders/build.sh build/spv
 
 %install
-# Engine binary.
-install -Dm0755 build/engine %{buildroot}%{_bindir}/shifter-engine
-# Compiled SPIR-V shaders (discovered at runtime via the engine's --spv flag).
+# Engine binary. The real binary goes to libexec; /usr/bin/shifter-engine
+# becomes the wrapper generated below, which injects the packaged SPIR-V
+# shader directory into every invocation.
+install -Dm0755 build/engine %{buildroot}%{_libexecdir}/shifter-780m/shifter-engine
+# Engine wrapper. The engine resolves its shaders from <directory of the
+# binary>/spv unless --spv DIR is passed (src/main.cpp), and serve.py neither
+# accepts nor forwards --spv — so without this the engine would look for an
+# spv directory next to the binary and fail. The wrapper execs the real engine
+# with --spv appended to the incoming arguments: `exec` keeps PIDs and signals
+# identical to the bare binary (serve.py manages the worker by PID), and since
+# the engine's parser lets the last occurrence of a flag win, the appended
+# --spv also takes precedence over any caller-supplied one.
+install -d %{buildroot}%{_bindir}
+cat > %{buildroot}%{_bindir}/shifter-engine <<'ENGINE_WRAPPER'
+#!/bin/sh
+exec %{_libexecdir}/shifter-780m/shifter-engine "$@" --spv %{_datadir}/shifter-780m/spv
+ENGINE_WRAPPER
+chmod 0755 %{buildroot}%{_bindir}/shifter-engine
+# Compiled SPIR-V shaders (found at runtime via the engine wrapper's --spv).
 mkdir -p %{buildroot}%{_datadir}/shifter-780m/spv
 install -Dm0644 build/spv/*.spv %{buildroot}%{_datadir}/shifter-780m/spv/
 # Python application modules (serve.py imports sqref + compaction at runtime).
@@ -91,6 +107,8 @@ install -Dm0755 %{SOURCE2} %{buildroot}%{_bindir}/llama-server2shifter-780m
 %{_datadir}/shifter-780m/compaction.py
 %{_datadir}/shifter-780m/tools/sqref.py
 %{_datadir}/shifter-780m/spv/*.spv
+%dir %{_libexecdir}/shifter-780m
+%{_libexecdir}/shifter-780m/shifter-engine
 %doc README.md SERVING.md
 %license LICENSE
 
