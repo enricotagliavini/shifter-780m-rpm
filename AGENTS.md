@@ -27,11 +27,13 @@ GLSL. That is why the build needs `glslc` (GLSL→SPIR-V) and `vulkan-loader-dev
 | `sources` | SHA-256 of the source tarball (fedpkg/mock companion file). |
 | `877746fc…tar.gz` | Source tarball for the pinned commit (see "Versioning" below). |
 | `shifter-serve` | Entry point that bakes in the installed engine + shader paths. |
+| `llama-server2shifter-780m` | Compatibility wrapper: translates llama-server CLI options to serve.py equivalents, ignores the rest, execs `shifter-serve` (or `$SHIFTER_SERVE`). Installed as `/usr/bin/llama-server2shifter-780m` (`Source2`). |
 
-> Note: the entry-point script and tarball are shown at the repo root here; keep
-> them co-located with the spec when building. rpmbuild finds `Source1`
-> (shifter-serve) next to the spec, and the tarball (`Source0`) next to the
-> spec too.
+> Note: this repo follows the **fedpkg** layout — the repo folder itself is the
+> source directory. There is no `~/rpmbuild/SOURCES` and nothing should be
+> copied there: every `SourceN` (the tarball, `shifter-serve`,
+> `llama-server2shifter-780m`) is resolved from this folder, either by `fedpkg`
+> directly or by plain `rpmbuild` with `_sourcedir` pointed here (see "Build").
 
 ## Versioning (pinning a commit)
 
@@ -71,12 +73,18 @@ does not depend on this local name.
 
 ## Build
 
+The repo folder is the source directory (fedpkg layout — see the note under
+"Files"); `fedpkg` sets `_sourcedir` itself, plain `rpmbuild` needs it passed:
+
 ```sh
 # Source-only package (validates %prep / unpacking; no build deps needed):
-rpmbuild -bs shifter-780m.spec
+fedpkg srpm
+# ... or plain rpmbuild with the repo as the source directory:
+rpmbuild -bs --define "_sourcedir $PWD" shifter-780m.spec
 
 # Full build (needs gcc-c++, make, glslc, vulkan-loader-devel):
-rpmbuild -ba shifter-780m.spec
+fedpkg local
+# ... or: rpmbuild -ba --define "_sourcedir $PWD" shifter-780m.spec
 ```
 
 The spec builds the C++ engine (`make engine`), compiles the GLSL compute
@@ -86,6 +94,7 @@ shaders to SPIR-V with `glslc`, and installs:
 - `/usr/share/shifter-780m/spv/*.spv` — compiled shaders
 - `/usr/share/shifter-780m/` — `serve.py`, `compaction.py`, `tools/sqref.py`
 - `/usr/bin/shifter-serve` — generic entry point (all models via `--model`)
+- `/usr/bin/llama-server2shifter-780m` — llama-server compatibility wrapper
 
 The `sources` file is **not** packaged into the SRPM (it is a fedpkg/mock
 companion, not a `%Source`).
@@ -114,7 +123,7 @@ Models are multi-GB GGUF checkpoints and are **not shipped** — place them unde
 
 - **Edit the spec, not the entry-point script**, unless adding a model wrapper.
 - When bumping the commit, keep `commit` + tarball + `sources` checksum in sync.
-- Verify with `rpmbuild -bs` (fast, no deps) before a full `rpmbuild -ba`.
+- Verify with `rpmbuild -bs --define "_sourcedir $PWD"` (fast, no deps) before a full build; `fedpkg srpm` / `fedpkg local` set the source directory automatically. Never copy sources into `~/rpmbuild/SOURCES` — the repo folder is the source directory.
 - **Escape macros in comments with `%%`.** rpmbuild expands macros even in `#`
   comments, so `%autorelease`, `%autochangelog`, `%{...}`, etc. must be written
   as `%%autorelease`, `%%autochangelog`, `%%{...}` to keep them literal.

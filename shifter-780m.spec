@@ -19,6 +19,7 @@ License:        Apache-2.0
 URL:            https://github.com/busterwood/shifter-780m
 Source0:        https://github.com/busterwood/shifter-780m/archive/%{commit}.tar.gz#/%{name}-%{version}.tar.gz
 Source1:        shifter-serve
+Source2:        llama-server2shifter-780m
 
 # Build-time dependencies:
 #   gcc-c++, make  -> compile the C++ engine (GNU make)
@@ -67,10 +68,15 @@ install -Dm0644 compaction.py %{buildroot}/%{_datadir}/shifter-780m/compaction.p
 install -Dm0644 tools/sqref.py %{buildroot}/%{_datadir}/shifter-780m/tools/sqref.py
 # Entry-point wrapper bakes in the installed engine + shader paths.
 install -Dm0755 %{SOURCE1} %{buildroot}/usr/bin/shifter-serve
+# llama-server compatibility wrapper: translates llama-server CLI options to
+# serve.py equivalents and execs shifter-serve, so scripts written for
+# llama-server can switch backends without code changes.
+install -Dm0755 %{SOURCE2} %{buildroot}/usr/bin/llama-server2shifter-780m
 
 %files
 /usr/bin/shifter-engine
 /usr/bin/shifter-serve
+/usr/bin/llama-server2shifter-780m
 %dir /usr/share/shifter-780m
 /usr/share/shifter-780m/serve.py
 /usr/share/shifter-780m/compaction.py
