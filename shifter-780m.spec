@@ -26,9 +26,9 @@ Source2:        llama-server2shifter-780m
 # recipe; rpmbuild exports LDFLAGS, so no %%build change is needed.
 Patch0:         shifter-780m-Makefile-LDFLAGS.patch
 # serve.py has no llama.cpp-compatible slots endpoint, so clients that probe
-# slot availability get a 404. This patch adds GET /slots (also served as
-# /api/v1/slots) to serve.py's do_GET, returning a fixed single-idle-slot
-# array — shifter runs one sequence at a time, so the slot count is always 1.
+# slot availability get a 404. This patch adds GET /slots to serve.py's
+# do_GET, returning a fixed single-idle-slot array — shifter runs one
+# sequence at a time, so the slot count is always 1.
 Patch1:         shifter-780m-slots-endpoint.patch
 
 # Build-time dependencies:
