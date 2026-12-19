@@ -160,5 +160,8 @@ point `--model` at them.
   as `%%autorelease`, `%%autochangelog`, `%%{...}` to keep them literal.
 - **Use RPM macros for paths in the spec** — `%{_bindir}`, `%{_datadir}`,
   `%{buildroot}%{_bindir}/...` — never literal `/usr/bin` or `/usr/share`
-  (Fedora RPM Packaging guide).
-- Follow the **Fedora RPM Packaging guide**: https://rpm-packaging-guide.github.io/
+  (Fedora Packaging Guidelines).
+- Follow two guides: the **Fedora RPM Packaging Guidelines** —
+  https://docs.fedoraproject.org/en-US/packaging-guidelines/ — and the general
+  **RPM Packaging Guide** — https://rpm-packaging-guide.github.io/. In case of
+  conflict, the Fedora guidelines take precedence.

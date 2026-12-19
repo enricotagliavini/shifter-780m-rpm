@@ -7,7 +7,9 @@
 # Bump `commit` to change the source; bump the Version date each day.
 #
 # Uses %%autorelease / %%autochangelog. Packaging follows the Fedora RPM
-# Packaging guide: https://rpm-packaging-guide.github.io/
+# Packaging Guidelines (https://docs.fedoraproject.org/en-US/packaging-guidelines/)
+# and the general RPM Packaging Guide (https://rpm-packaging-guide.github.io/);
+# the Fedora guidelines take precedence in case of conflict.
 
 %global commit 877746fc88382b90bc7e8eadd6ae5de2eccddee9
 
