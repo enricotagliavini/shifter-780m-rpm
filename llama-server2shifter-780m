@@ -25,17 +25,20 @@ Translated options (llama-server -> serve.py):
     -m, --model PATH         -> --model PATH
     --host HOST              -> --host HOST
     --port PORT              -> --port PORT
-    -c, --ctx-size N         -> --capacity N        (context capacity)
-    --mmproj FILE            -> --mmproj FILE
+    -c, --ctx-size N         -> --capacity N        (context capacity; -c 0 is
+                                                   dropped, see Notes)
+    -mm, --mmproj FILE       -> --mmproj FILE
     --image-max-tokens N     -> --image-max-tokens N
     --reasoning-budget N     -> --reasoning-budget N
-    --ple, --shard FILE      -> --engram FILE      (PLE engram GGUF; llama-server aliases)
+    --ple, --shard FILE      -> --engram FILE      (PLE engram GGUF; first entry
+                                                   of a comma list only)
     -a, --alias NAMES        -> --name FIRST_NAME  (serve.py reports one model id)
-    -md, --spec-draft-model  -> --draft
+    -md, --spec-draft-model,
+    --model-draft FILE       -> --draft
     --no-reasoning-preserve  -> --no-preserve-thinking
     -rea, --reasoning off    -> --no-thinking      (on/auto have no equivalent)
 
--h/--help print this wrapper's help (they are not forwarded to serve.py).
+-h/--help/--usage print this wrapper's help (they are not forwarded to serve.py).
 
 Notes:
 
@@ -45,6 +48,11 @@ Notes:
   * shifter-780m serves one request at a time and does not download models:
     --parallel and -hf/--hf-repo have no equivalent and are ignored. Pass a
     local GGUF checkpoint via -m.
+  * llama.cpp's numeric --draft/--draft-n/--draft-max are deliberately not
+    mapped: serve.py's --draft takes a draft-model path, not a token count.
+  * -c/--ctx-size 0 is llama-server's "load context from the model" sentinel;
+    serve.py's --capacity has no such meaning, so -c 0 is dropped and
+    serve.py's default capacity applies.
   * The server command is `shifter-serve` from PATH, or whatever $SHIFTER_SERVE
     names (it may include arguments, e.g. SHIFTER_SERVE="python3 serve.py").
   * Defaults differ from llama-server: serve.py listens on port 8000. Scripts
@@ -69,6 +77,7 @@ MAP = {
     "--port": "--port",
     "-c": "--capacity",
     "--ctx-size": "--capacity",
+    "-mm": "--mmproj",
     "--mmproj": "--mmproj",
     "--image-max-tokens": "--image-max-tokens",
     "--reasoning-budget": "--reasoning-budget",
@@ -78,17 +87,25 @@ MAP = {
     "--alias": "--name",
     "-md": "--draft",
     "--spec-draft-model": "--draft",
+    "--model-draft": "--draft",
     "--no-reasoning-preserve": "--no-preserve-thinking",
 }
 
 # Mapped options that are flags (no value).
 NO_VALUE = {"--no-preserve-thinking"}
 
-# Not mapped: -h/--help print the wrapper's own help instead of reaching serve.py.
-HELP_FLAGS = {"-h", "--help"}
+# Not mapped: -h/--help/--usage print the wrapper's own help instead of
+# reaching serve.py.
+HELP_FLAGS = {"-h", "--help", "--usage"}
 
-# serve.py reports a single model id; llama-server aliases are a comma list.
-FIRST_VALUE = {"--name"}
+# serve.py reports a single model id and takes a single engram file;
+# llama-server aliases and shard lists are comma-separated.
+FIRST_VALUE = {"--name", "--engram"}
+
+# llama-server's -c/--ctx-size 0 is the "load context from the model"
+# sentinel; serve.py's --capacity has no such meaning (it has a fixed
+# default instead), so the option is dropped rather than passed through.
+CTX_ZERO = {"-c", "--ctx-size"}
 
 # llama-server --reasoning [on|off|auto] (optional value). Only 'off' maps.
 REASONING = {"-rea", "--reasoning"}
@@ -104,11 +121,11 @@ Compatibility wrapper that starts the shifter-780m OpenAI-compatible server
 (shifter-serve from PATH, or $SHIFTER_SERVE) instead of llama-server.
 
   * llama-server options with a serve.py equivalent are translated:
-        -m/--model, --host, --port, --mmproj, --image-max-tokens,
-        --reasoning-budget, -c/--ctx-size -> --capacity,
-        --ple/--shard -> --engram (PLE engram GGUF),
+        -m/--model, --host, --port, -mm/--mmproj, --image-max-tokens,
+        --reasoning-budget, -c/--ctx-size -> --capacity (-c 0 is dropped),
+        --ple/--shard -> --engram (PLE engram GGUF, first comma entry),
         -a/--alias -> --name (first alias),
-        -md/--spec-draft-model -> --draft,
+        -md/--spec-draft-model/--model-draft -> --draft,
         --no-reasoning-preserve -> --no-preserve-thinking,
         --reasoning off -> --no-thinking
   * All other options are silently ignored, together with their values.
@@ -140,20 +157,17 @@ def takes_value(tok):
 def split_option(tok):
     """Split an option token into (name, attached-value-or-None).
 
-    Handles --opt=value, -Xvalue attached short values, and plain -X/--opt.
+    Only long options carry attached values (--opt=value). Single-dash
+    tokens are matched as whole option names: llama-server rejects attached
+    short values (-c4096, -c=4096 -> "invalid argument"), so slicing them
+    would invent mappings no llama-server script can use, while mangling
+    valid multi-character short options (-cb, -mu, -ag, ...) into wrong
+    values for the mapped -c/-m/-a prefixes.
     """
-    if tok.startswith("--"):
-        if "=" in tok:
-            name, value = tok.split("=", 1)
-            return name, value
-        return tok, None
-    if "=" in tok:
+    if tok.startswith("--") and "=" in tok:
         name, value = tok.split("=", 1)
         return name, value
-    if tok in MAP or len(tok) <= 2:
-        return tok, None
-    # Short option with an attached value, e.g. -c4096.
-    return tok[:2], tok[2:]
+    return tok, None
 
 
 def translate(argv):
@@ -188,6 +202,9 @@ def translate(argv):
                 die(f"{name} expects a value")
             value = argv[i + 1]
             i += 1
+        if name in CTX_ZERO and value == "0":
+            i += 1
+            continue
         if target in FIRST_VALUE:
             value = value.split(",")[0]
         out += [target, value]
