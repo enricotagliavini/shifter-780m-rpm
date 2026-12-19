@@ -30,7 +30,8 @@ GLSL. That is why the build needs `glslc` (GLSL→SPIR-V) and `vulkan-loader-dev
 | `llama-server2shifter-780m` | Compatibility wrapper: translates llama-server CLI options to serve.py equivalents, ignores the rest, execs `shifter-serve` (or `$SHIFTER_SERVE`). Installed as `/usr/bin/llama-server2shifter-780m` (`Source2`). |
 | `shifter-780m-Makefile-LDFLAGS.patch` | `Patch0`: declares `LDFLAGS ?=` and honors `$(LDFLAGS)` in the engine link recipe (the upstream Makefile ignores linker flags). Applied by `%autosetup` in `%prep`. |
 | `shifter-780m-slots-endpoint.patch` | `Patch1`: adds a llama.cpp-compatible `GET /slots` (also served as `/api/v1/slots`) to serve.py's `do_GET`, returning a fixed single-idle-slot array — shifter runs one sequence at a time, so the slot count is always 1. Applied by `%autosetup` in `%prep`. |
-| `LICENSE` | Full text of the GNU GPL v3 (the standard filename GitHub auto-detects). Covers **this repo's own code** (spec, wrappers, patches); the packaged upstream software stays Apache-2.0, which is what the spec's `License:` tag declares. |
+| `README.md` | Repo overview: what this repo is, upstream acknowledgment, build instructions, and the licensing note. |
+| `LICENSE` | Full text of the GNU GPL v3 (the standard filename GitHub auto-detects). Covers **this repo's own work** (spec, wrappers, docs); the packaged upstream software stays Apache-2.0, which is what the spec's `License:` tag declares. The upstream patches are modifications of upstream code, so they follow the upstream license (Apache-2.0), not the repo GPL — see the Licensing section of `README.md`. |
 
 > Note: this repo follows the **fedpkg** layout — the repo folder itself is the
 > source directory. There is no `~/rpmbuild/SOURCES` and nothing should be
