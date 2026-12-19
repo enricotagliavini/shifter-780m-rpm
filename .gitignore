@@ -7,4 +7,8 @@
 *.rpm
 
 # Mock / agent-nook build result logs and packages.
-results_shifter-780m/
+results_shifter-780m*/
+
+# Python bytecode caches (from running the test suite).
+__pycache__/
+*.pyc

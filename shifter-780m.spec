@@ -22,16 +22,16 @@ URL:            https://github.com/busterwood/shifter-780m
 Source0:        https://github.com/busterwood/shifter-780m/archive/%{commit}.tar.gz#/%{name}-%{version}.tar.gz
 Source1:        shifter-serve
 Source2:        llama-server2shifter-780m
+# Our replacement for the upstream serve.py: adds the OpenAI Responses API
+# (/v1/responses) and keeps the llama.cpp-compatible GET /slots endpoint.
+# Installed in place of the tarball's serve.py (see %%install). Temporary
+# until upstream reworks the serving package (PR #36).
+Source3:        shifter-780m-serve.py
 # The upstream Makefile never references LDFLAGS, so the distro's linker flags
 # (hardening, build-id, package notes) are silently dropped from the engine
 # link. This patch declares `LDFLAGS ?=` and honors $(LDFLAGS) in the engine
 # recipe; rpmbuild exports LDFLAGS, so no %%build change is needed.
 Patch0:         shifter-780m-Makefile-LDFLAGS.patch
-# serve.py has no llama.cpp-compatible slots endpoint, so clients that probe
-# slot availability get a 404. This patch adds GET /slots to serve.py's
-# do_GET, returning a fixed single-idle-slot array — shifter runs one
-# sequence at a time, so the slot count is always 1.
-Patch1:         shifter-780m-slots-endpoint.patch
 
 # Build-time dependencies:
 #   gcc-c++, make  -> compile the C++ engine (GNU make)
@@ -56,8 +56,8 @@ OpenAI-compatible HTTP server without ROCm, HIP, or CUDA: all matrix math and
 attention run on the GPU as Vulkan compute shaders (compiled from GLSL).
 
 %prep
-# %%autosetup: unpack + apply Patch0 and Patch1 (-p1 for the a/ b/ patch
-# prefixes); -n pins the dir to the GitHub archive layout.
+# %%autosetup: unpack + apply Patch0 (-p1 for the a/ b/ patch prefixes);
+# -n pins the dir to the GitHub archive layout.
 %autosetup -p1 -n shifter-780m-%{commit}
 
 %build
@@ -95,7 +95,10 @@ chmod 0755 %{buildroot}%{_bindir}/shifter-engine
 mkdir -p %{buildroot}%{_datadir}/shifter-780m/spv
 install -Dm0644 build/spv/*.spv %{buildroot}%{_datadir}/shifter-780m/spv/
 # Python application modules (serve.py imports sqref + compaction at runtime).
-install -Dm0644 serve.py %{buildroot}%{_datadir}/shifter-780m/serve.py
+# serve.py is our replacement (Source3), not the tarball's copy: it adds the
+# OpenAI Responses API (/v1/responses) and keeps the GET /slots endpoint.
+# Temporary until upstream reworks the serving package (PR #36).
+install -Dm0644 %{SOURCE3} %{buildroot}%{_datadir}/shifter-780m/serve.py
 install -Dm0644 compaction.py %{buildroot}%{_datadir}/shifter-780m/compaction.py
 install -Dm0644 tools/sqref.py %{buildroot}%{_datadir}/shifter-780m/tools/sqref.py
 # Entry-point wrapper bakes in the installed engine + shader paths.
