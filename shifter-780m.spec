@@ -99,6 +99,12 @@ install -Dm0644 build/spv/*.spv %{buildroot}%{_datadir}/shifter-780m/spv/
 # OpenAI Responses API (/v1/responses) and keeps the GET /slots endpoint.
 # Temporary until upstream reworks the serving package (PR #36).
 install -Dm0644 %{SOURCE3} %{buildroot}%{_datadir}/shifter-780m/serve.py
+# The tarball's original serve.py, kept alongside under a different name as a
+# fallback in case the replacement misbehaves. Nothing execs it — run it
+# directly (python3 serve-comp.py) if you need to fall back. It is the vanilla
+# upstream script: no Responses API and no GET /slots (those live only in our
+# replacement).
+install -Dm0644 serve.py %{buildroot}%{_datadir}/shifter-780m/serve-comp.py
 install -Dm0644 compaction.py %{buildroot}%{_datadir}/shifter-780m/compaction.py
 install -Dm0644 tools/sqref.py %{buildroot}%{_datadir}/shifter-780m/tools/sqref.py
 # Entry-point wrapper bakes in the installed engine + shader paths.
@@ -114,6 +120,7 @@ install -Dm0755 %{SOURCE2} %{buildroot}%{_bindir}/llama-server2shifter-780m
 %{_bindir}/llama-server2shifter-780m
 %dir %{_datadir}/shifter-780m
 %{_datadir}/shifter-780m/serve.py
+%{_datadir}/shifter-780m/serve-comp.py
 %{_datadir}/shifter-780m/compaction.py
 %{_datadir}/shifter-780m/tools/sqref.py
 %{_datadir}/shifter-780m/spv/*.spv

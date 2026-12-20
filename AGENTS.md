@@ -30,7 +30,7 @@ GLSL. That is why the build needs `glslc` (GLSL→SPIR-V) and `vulkan-loader-dev
 | `877746fc…tar.gz` | Source tarball for the pinned commit (see "Versioning" below). |
 | `shifter-serve` | Entry point that bakes in the installed engine path. The shader path is **not** baked in here: serve.py has no `--spv` option; `/usr/bin/shifter-engine` is a generated wrapper that injects it (see Build below). |
 | `llama-server2shifter-780m` | Compatibility wrapper: translates llama-server CLI options to serve.py equivalents, ignores the rest, execs `shifter-serve` (or `$SHIFTER_SERVE`). Installed as `/usr/bin/llama-server2shifter-780m` (`Source2`). |
-| `shifter-780m-serve.py` | `Source3`: our replacement for the upstream `serve.py`. Adds the OpenAI Responses API (`/v1/responses`) and keeps the llama.cpp-compatible `GET /slots` endpoint. Installed as `/usr/share/shifter-780m/serve.py`, replacing the tarball's copy. Temporary until upstream reworks the serving package (PR #36). |
+| `shifter-780m-serve.py` | `Source3`: our replacement for the upstream `serve.py`. Adds the OpenAI Responses API (`/v1/responses`) and keeps the llama.cpp-compatible `GET /slots` endpoint. Installed as `/usr/share/shifter-780m/serve.py`. The tarball's original `serve.py` is also installed, as `/usr/share/shifter-780m/serve-comp.py`, as a fallback (vanilla upstream: no Responses API, no `GET /slots`). Temporary until upstream reworks the serving package (PR #36). |
 | `tests/test_responses_api.py` | Self-contained functional tests for the Responses API in `shifter-780m-serve.py`. Stubs the non-vendored upstream modules (`sqref`, `compaction`) and inlines the upstream test harness, so it runs straight from the repo with no build deps (see "Tests" below). **Not** packaged and **not** wired into the RPM `%check`. |
 | `shifter-780m-Makefile-LDFLAGS.patch` | `Patch0`: declares `LDFLAGS ?=` and honors `$(LDFLAGS)` in the engine link recipe (the upstream Makefile ignores linker flags). Applied by `%autosetup` in `%prep`. |
 | `README.md` | Repo overview: what this repo is, upstream acknowledgment, build instructions, and the licensing note. |
@@ -104,7 +104,7 @@ shaders to SPIR-V with `glslc`, and installs:
 - `/usr/bin/shifter-engine` — wrapper that execs the engine with the packaged shader directory injected (`--spv`)
 - `/usr/libexec/shifter-780m/shifter-engine` — the compiled engine binary
 - `/usr/share/shifter-780m/spv/*.spv` — compiled shaders
-- `/usr/share/shifter-780m/` — `serve.py` (our replacement, `Source3`), `compaction.py`, `tools/sqref.py`
+- `/usr/share/shifter-780m/` — `serve.py` (our replacement, `Source3`), `serve-comp.py` (the tarball's original, kept as a fallback), `compaction.py`, `tools/sqref.py`
 - `/usr/bin/shifter-serve` — generic entry point (all models via `--model`)
 - `/usr/bin/llama-server2shifter-780m` — llama-server compatibility wrapper
 

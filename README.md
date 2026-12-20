@@ -43,7 +43,10 @@ the newer **Responses API** (`/v1/responses`). This repository ships a
 modified `serve.py` — `shifter-780m-serve.py` in the source tree, installed as
 `/usr/share/shifter-780m/serve.py` — that replaces the upstream script and adds
 Responses API support, along with a llama.cpp-compatible `GET /slots` endpoint
-that upstream lacks.
+that upstream lacks. The unmodified upstream script is kept as a fallback: it
+is installed alongside, as `/usr/share/shifter-780m/serve-comp.py` (vanilla
+upstream — no Responses API, no `GET /slots`), in case the replacement
+misbehaves.
 
 This is a **temporary measure**. Upstream is reworking the Python serving
 package into a `shifter_serve/` module
