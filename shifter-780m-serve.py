@@ -2878,6 +2878,40 @@ class Handler(BaseHTTPRequestHandler):
                 yield ("tool_calls", calls)
             yield ("final", finish, usage, msg)
             return
+        # NOTE -- THINKING-SPLIT LEAK (known upstream limitation; documented for a future fix).
+        #
+        # When thinking is enabled, the model output is split into reasoning vs. answer
+        # content on the FIRST occurrence of the thinking-end marker "</think>". That split
+        # happens in two places in this function:
+        #   * streaming, below:  held.split("</think>", 1)  -- closes the reasoning block;
+        #   * post-loop, below:  text.split("</think>", 1)  -- splits the full text.
+        #
+        # Because it is a plain first-occurrence split, a "</think>" that the model emits
+        # INSIDE its own thinking (reasoning about the marker, or a false positive in the
+        # text) closes the block early:
+        #   * everything after the false "</think>" is treated as answer content, so the
+        #     thinking tail is mislabelled and surfaces as normal text instead of
+        #     reasoning_content;
+        #   * the "</think>" marker itself is consumed by the split and the text after it
+        #     leaks into content.
+        #
+        # Confirmed empirically (2026-12): with thinking on and the model emitting "</think>"
+        # mid-thought, reasoning was truncated at the false marker, the following text
+        # ("carefully.") appeared in content, and the marker leaked into content too.
+        #
+        # This is an UPSTREAM limitation, not a vendoring defect: upstream serve.py
+        # (pinned commit 877746f) uses the identical first-occurrence split; the vendored
+        # Responses-API shim did not touch this logic.
+        #
+        # Fix direction, if revisiting:
+        #   * a stateful parser that decides whether a "</think>" is a genuine block close or
+        #     an occurrence inside the reasoning text -- cf. the InklingParser used by the
+        #     is_inkling branch above, which feeds deltas through a state machine instead
+        #     of splitting on first occurrence; or
+        #   * buffer the whole thinking block and close only on a "</think>" that is followed
+        #     by the expected post-think context, rather than the first one.
+        # A regression test would feed a run() that emits "</think>" inside the thinking and
+        # assert the tail stays in reasoning_content and never reaches content.
         text, in_think, held, sent_content, finish = "", thinking, "", "", None
         for delta, fin in m.run(ids, body, split=split, sys_split=sys_split,
                                 query_split=query_split, preuser_split=preuser_split,
@@ -2908,7 +2942,7 @@ class Handler(BaseHTTPRequestHandler):
                     held = held.lstrip("\n")
                     if not held:
                         continue
-                if "</think>" in text.split("</think>")[-1]:
+                if "<tool_call>" in text.split("</think>")[-1]:
                     continue  # tool calls are sent whole at the end
                 safe = held if "<" not in held[-12:] else held[:held.rfind("<")]
                 if safe:
